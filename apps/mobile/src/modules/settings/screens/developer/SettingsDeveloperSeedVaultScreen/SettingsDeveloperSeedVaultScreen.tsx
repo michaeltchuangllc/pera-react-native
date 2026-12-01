@@ -57,21 +57,21 @@ export const SettingsDeveloperSeedVaultScreen = () => {
                         variant='secondary'
                         title='2. Authorize app'
                         isDisabled={isBusy}
-                        onPress={handleAuthorize}
+                        onPress={() => void handleAuthorize()}
                         testID='seed_vault_authorize'
                     />
                     <PWButton
                         variant='secondary'
                         title='3. Bind service'
                         isDisabled={isBusy}
-                        onPress={handleBind}
+                        onPress={() => void handleBind()}
                         testID='seed_vault_bind'
                     />
                     <PWButton
                         variant='secondary'
                         title='4. Load authorized seeds'
                         isDisabled={isBusy}
-                        onPress={handleLoadSeeds}
+                        onPress={() => void handleLoadSeeds()}
                         testID='seed_vault_load_seeds'
                     />
                 </PWView>
@@ -108,28 +108,28 @@ export const SettingsDeveloperSeedVaultScreen = () => {
                         variant='secondary'
                         title='Sign bytes ("Mithilesh")'
                         isDisabled={isBusy}
-                        onPress={handleSignBytes}
+                        onPress={() => void handleSignBytes()}
                         testID='seed_vault_sign_bytes'
                     />
                     <PWButton
                         variant='secondary'
                         title='Sign transaction (0 ALGO self-payment)'
                         isDisabled={isBusy}
-                        onPress={handleSignTransaction}
+                        onPress={() => void handleSignTransaction()}
                         testID='seed_vault_sign_transaction'
                     />
                     <PWButton
                         variant='secondary'
                         title='Derive key material'
                         isDisabled={isBusy}
-                        onPress={handleDeriveKeyMaterial}
+                        onPress={() => void handleDeriveKeyMaterial()}
                         testID='seed_vault_derive_key_material'
                     />
                     <PWButton
                         variant='secondary'
                         title='Unbind service'
                         isDisabled={isBusy}
-                        onPress={handleUnbind}
+                        onPress={() => void handleUnbind()}
                         testID='seed_vault_unbind'
                     />
                 </PWView>
