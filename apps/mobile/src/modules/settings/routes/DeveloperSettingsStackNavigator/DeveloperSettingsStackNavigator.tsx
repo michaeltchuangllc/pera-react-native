@@ -28,7 +28,9 @@ import { SettingsDeveloperMigrationViewerScreen } from '../../screens/developer/
 import { SettingsDeveloperMigrationInfoScreen } from '../../screens/developer/SettingsDeveloperMigrationInfoScreen'
 import { SettingsDeveloperMigrationSimulatorScreen } from '../../screens/developer/SettingsDeveloperMigrationSimulatorScreen'
 import { SettingsDeveloperKeystoreMigrationsScreen } from '../../screens/developer/SettingsDeveloperKeystoreMigrationsScreen'
+import { SettingsDeveloperSelectSeedVaultScreen } from '../../screens/developer/SettingsDeveloperSelectSeedVaultScreen'
 import { SettingsDeveloperSeedVaultScreen } from '../../screens/developer/SettingsDeveloperSeedVaultScreen'
+import { SettingsDeveloperSolanaSeedVaultScreen } from '../../screens/developer/SettingsDeveloperSolanaSeedVaultScreen'
 
 import type { GalleryCategoryId } from '@modules/settings/screens/developer/gallery-catalog'
 
@@ -46,7 +48,9 @@ export type DeveloperSettingsStackParamsList = {
     MigrationInfo: undefined
     MigrationSimulator: undefined
     KeystoreMigrations: undefined
+    SelectSeedVault: undefined
     SeedVault: undefined
+    SolanaSeedVault: undefined
 }
 
 const DeveloperSettingsStack =
@@ -100,6 +104,27 @@ export const DeveloperSettingsStackNavigator = () => {
                     title: 'screens.manage_cache',
                 }}
                 component={SettingsDeveloperManageCacheScreen}
+            />
+            <DeveloperSettingsStack.Screen
+                name='SelectSeedVault'
+                options={{
+                    title: 'screens.select_seed_vault',
+                }}
+                component={SettingsDeveloperSelectSeedVaultScreen}
+            />
+            <DeveloperSettingsStack.Screen
+                name='SeedVault'
+                options={{
+                    title: 'screens.seed_vault',
+                }}
+                component={SettingsDeveloperSeedVaultScreen}
+            />
+            <DeveloperSettingsStack.Screen
+                name='SolanaSeedVault'
+                options={{
+                    title: 'screens.solana_seed_vault',
+                }}
+                component={SettingsDeveloperSolanaSeedVaultScreen}
             />
             <DeveloperSettingsStack.Screen
                 name='AppIntegrity'
@@ -162,13 +187,6 @@ export const DeveloperSettingsStackNavigator = () => {
                     title: 'Keystore Migrations',
                 }}
                 component={SettingsDeveloperKeystoreMigrationsScreen}
-            />
-            <DeveloperSettingsStack.Screen
-                name='SeedVault'
-                options={{
-                    title: 'Seed Vault',
-                }}
-                component={SettingsDeveloperSeedVaultScreen}
             />
         </DeveloperSettingsStack.Navigator>
     )

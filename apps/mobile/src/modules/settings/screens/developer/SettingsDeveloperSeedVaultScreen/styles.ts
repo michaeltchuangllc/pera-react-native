@@ -27,7 +27,4 @@ export const useStyles = makeStyles(theme => ({
     log: {
         gap: theme.spacing.xs,
     },
-    error: {
-        color: theme.colors.error,
-    },
 }))

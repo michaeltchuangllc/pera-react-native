@@ -11,34 +11,34 @@
  */
 
 import { PWButton, PWScrollView, PWText, PWView } from '@components/core'
-import { useSettingsDeveloperSeedVaultScreen } from './useSettingsDeveloperSeedVaultScreen'
+import { useSettingsDeveloperSeedVault } from './useSettingsDeveloperSeedVault'
 import { useStyles } from './styles'
 
 export const SettingsDeveloperSeedVaultScreen = () => {
     const styles = useStyles()
     const {
-        status,
+        isAvailable,
+        isBusy,
         seeds,
         selectedAddress,
         log,
-        isBusy,
-        handleRefreshStatus,
-        handleAuthorize,
-        handleBind,
-        handleLoadSeeds,
-        handleSelectAddress,
-        handleSignBytes,
-        handleSignTransaction,
-        handleDeriveKeyMaterial,
-        handleUnbind,
-        handleClearLog,
-    } = useSettingsDeveloperSeedVaultScreen()
+        onSelectAddress,
+        onCheckInstalled,
+        onBind,
+        onUnbind,
+        onAuthorize,
+        onLoadSeeds,
+        onSignBytes,
+        onSignTransaction,
+        onDeriveKeyMaterial,
+        onClearLog,
+    } = useSettingsDeveloperSeedVault()
 
     return (
-        <PWScrollView testID='seed_vault_screen'>
+        <PWScrollView testID='seed_vault_debug_screen'>
             <PWView style={styles.container}>
                 <PWText variant='caption'>
-                    {status.isSupported
+                    {isAvailable
                         ? 'Seed Vault module linked'
                         : 'Seed Vault module not linked (Android builds only)'}
                 </PWText>
@@ -47,32 +47,26 @@ export const SettingsDeveloperSeedVaultScreen = () => {
                     <PWButton
                         variant='secondary'
                         title='1. Check module / service'
-                        onPress={handleRefreshStatus}
-                        testID='seed_vault_refresh_status'
+                        onPress={onCheckInstalled}
+                        isDisabled={isBusy}
                     />
-                    <PWText variant='caption'>
-                        {`Installed: ${status.isInstalled ? 'yes' : 'no'} · Connected: ${status.isConnected ? 'yes' : 'no'}`}
-                    </PWText>
                     <PWButton
                         variant='secondary'
                         title='2. Authorize app'
+                        onPress={onAuthorize}
                         isDisabled={isBusy}
-                        onPress={() => void handleAuthorize()}
-                        testID='seed_vault_authorize'
                     />
                     <PWButton
                         variant='secondary'
                         title='3. Bind service'
+                        onPress={onBind}
                         isDisabled={isBusy}
-                        onPress={() => void handleBind()}
-                        testID='seed_vault_bind'
                     />
                     <PWButton
                         variant='secondary'
                         title='4. Load authorized seeds'
+                        onPress={onLoadSeeds}
                         isDisabled={isBusy}
-                        onPress={() => void handleLoadSeeds()}
-                        testID='seed_vault_load_seeds'
                     />
                 </PWView>
 
@@ -95,7 +89,7 @@ export const SettingsDeveloperSeedVaultScreen = () => {
                                     }
                                     title={`#${account.index} ${account.address.slice(0, 8)}...${account.address.slice(-6)}${account.isAutosign ? ' (autosign)' : ''}`}
                                     onPress={() =>
-                                        handleSelectAddress(account.address)
+                                        onSelectAddress(account.address)
                                     }
                                 />
                             </PWView>
@@ -106,31 +100,27 @@ export const SettingsDeveloperSeedVaultScreen = () => {
                 <PWView style={styles.section}>
                     <PWButton
                         variant='secondary'
-                        title='Sign bytes ("Mithilesh")'
+                        title='Sign bytes ("Seed Vault")'
+                        onPress={onSignBytes}
                         isDisabled={isBusy}
-                        onPress={() => void handleSignBytes()}
-                        testID='seed_vault_sign_bytes'
                     />
                     <PWButton
                         variant='secondary'
                         title='Sign transaction (0 ALGO self-payment)'
+                        onPress={onSignTransaction}
                         isDisabled={isBusy}
-                        onPress={() => void handleSignTransaction()}
-                        testID='seed_vault_sign_transaction'
                     />
                     <PWButton
                         variant='secondary'
                         title='Derive key material'
+                        onPress={onDeriveKeyMaterial}
                         isDisabled={isBusy}
-                        onPress={() => void handleDeriveKeyMaterial()}
-                        testID='seed_vault_derive_key_material'
                     />
                     <PWButton
                         variant='secondary'
                         title='Unbind service'
+                        onPress={onUnbind}
                         isDisabled={isBusy}
-                        onPress={() => void handleUnbind()}
-                        testID='seed_vault_unbind'
                     />
                 </PWView>
 
@@ -138,16 +128,14 @@ export const SettingsDeveloperSeedVaultScreen = () => {
                     <PWButton
                         variant='secondary'
                         title='Clear log'
-                        isDisabled={!log.length}
-                        onPress={handleClearLog}
+                        onPress={onClearLog}
                     />
-                    {log.map(entry => (
+                    {log.map((line, index) => (
                         <PWText
-                            key={entry.id}
+                            key={`${index}-${line}`}
                             variant='caption'
-                            style={entry.isError ? styles.error : undefined}
                         >
-                            {entry.message}
+                            {line}
                         </PWText>
                     ))}
                 </PWView>

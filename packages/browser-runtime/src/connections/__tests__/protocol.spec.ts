@@ -518,7 +518,7 @@ describe('isConnectionApprovalRequestMessage', () => {
             peer: PEER,
             expiresAt: 1,
         }
-        for (const chains of [undefined, ['solana'], 'ethereum']) {
+        for (const chains of [undefined, ['dogecoin'], 'ethereum']) {
             expect(
                 isConnectionApprovalRequestMessage({
                     scope: CONNECTIONS_REQUEST_SCOPE,

@@ -57,6 +57,7 @@ import {
     getProvider,
     setKeystorePasskeyAnchorResolver,
 } from '@perawallet/wallet-extension-provider'
+import { solanaModule } from '@perawallet/wallet-core-chain-solana'
 import { evmChainModules } from './evm-chain-modules'
 
 const chainContextFor = (entry: ChainSetupEntry): ChainContext => ({
@@ -130,6 +131,7 @@ export const registerChainAdapters = (): void => {
         config.chains,
         {
             algorand: algorandChainModule,
+            solana: solanaModule,
             ...evmChainModules,
         },
         chainEndpointsFor,
