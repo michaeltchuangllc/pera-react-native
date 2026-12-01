@@ -28,6 +28,7 @@ import { SettingsDeveloperMigrationViewerScreen } from '../../screens/developer/
 import { SettingsDeveloperMigrationInfoScreen } from '../../screens/developer/SettingsDeveloperMigrationInfoScreen'
 import { SettingsDeveloperMigrationSimulatorScreen } from '../../screens/developer/SettingsDeveloperMigrationSimulatorScreen'
 import { SettingsDeveloperKeystoreMigrationsScreen } from '../../screens/developer/SettingsDeveloperKeystoreMigrationsScreen'
+import { SettingsDeveloperSeedVaultScreen } from '../../screens/developer/SettingsDeveloperSeedVaultScreen'
 
 import type { GalleryCategoryId } from '@modules/settings/screens/developer/gallery-catalog'
 
@@ -45,6 +46,7 @@ export type DeveloperSettingsStackParamsList = {
     MigrationInfo: undefined
     MigrationSimulator: undefined
     KeystoreMigrations: undefined
+    SeedVault: undefined
 }
 
 const DeveloperSettingsStack =
@@ -160,6 +162,13 @@ export const DeveloperSettingsStackNavigator = () => {
                     title: 'Keystore Migrations',
                 }}
                 component={SettingsDeveloperKeystoreMigrationsScreen}
+            />
+            <DeveloperSettingsStack.Screen
+                name='SeedVault'
+                options={{
+                    title: 'Seed Vault',
+                }}
+                component={SettingsDeveloperSeedVaultScreen}
             />
         </DeveloperSettingsStack.Navigator>
     )
