@@ -28,7 +28,7 @@ import {
 import {
     toError,
     type Nullable,
-    type Optional,
+    type Maybe,
 } from '@perawallet/wallet-core-shared'
 
 const MESSAGE = new TextEncoder().encode('Seed Vault')
@@ -40,7 +40,7 @@ const TESTNET_GENESIS_HASH = Uint8Array.from(
 const toHex = (bytes: Uint8Array) =>
     Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
 
-const preview = (bytes: Nullable<Optional<Uint8Array>>) =>
+const preview = (bytes: Maybe<Uint8Array>) =>
     bytes ? `${bytes.length} bytes: ${toHex(bytes).slice(0, 32)}...` : 'null'
 
 export type UseSettingsDeveloperSeedVaultResult = {
