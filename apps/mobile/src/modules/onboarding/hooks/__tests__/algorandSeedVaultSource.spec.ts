@@ -13,14 +13,13 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { algorandSeedVaultSource } from '../algorandSeedVaultSource'
 
 const mocks = vi.hoisted(() => ({
-    getAuthorizedSeeds: vi.fn(),
+    loadVaultSeeds: vi.fn(),
 }))
 
-vi.mock('@mithiraj/keystore-seed-vault/native', () => ({
-    authorizeApp: vi.fn(),
-    bind: vi.fn(),
-    isSupported: vi.fn(),
-    getAuthorizedSeeds: mocks.getAuthorizedSeeds,
+vi.mock('@utils/seedVault', () => ({
+    isSeedVaultPlatformSupported: vi.fn(),
+    getSeedVaultBinding: vi.fn(),
+    loadVaultSeeds: mocks.loadVaultSeeds,
 }))
 
 vi.mock('../seedVaultPermission', () => ({
@@ -33,13 +32,13 @@ describe('algorandSeedVaultSource', () => {
     })
 
     it('only exposes the first account of each seed', async () => {
-        mocks.getAuthorizedSeeds.mockResolvedValue([
+        mocks.loadVaultSeeds.mockResolvedValue([
             {
-                id: 14,
+                id: '14',
                 name: 'Seed 14',
                 accounts: [
-                    { index: 0, address: 'ADDR0' },
-                    { index: 1, address: 'ADDR1' },
+                    { index: 0, address: 'ADDR0', publicKey: new Uint8Array() },
+                    { index: 1, address: 'ADDR1', publicKey: new Uint8Array() },
                 ],
             },
         ])

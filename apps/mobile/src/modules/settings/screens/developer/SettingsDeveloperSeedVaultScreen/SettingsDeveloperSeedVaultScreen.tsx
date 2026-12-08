@@ -24,13 +24,10 @@ export const SettingsDeveloperSeedVaultScreen = () => {
         log,
         onSelectAddress,
         onCheckInstalled,
-        onBind,
-        onUnbind,
         onAuthorize,
         onLoadSeeds,
         onSignBytes,
         onSignTransaction,
-        onDeriveKeyMaterial,
         onClearLog,
     } = useSettingsDeveloperSeedVault()
 
@@ -39,8 +36,8 @@ export const SettingsDeveloperSeedVaultScreen = () => {
             <PWView style={styles.container}>
                 <PWText variant='caption'>
                     {isAvailable
-                        ? 'Seed Vault module linked'
-                        : 'Seed Vault module not linked (Android builds only)'}
+                        ? 'Seed Vault supported on this platform'
+                        : 'Seed Vault is Android only'}
                 </PWText>
 
                 <PWView style={styles.section}>
@@ -58,13 +55,7 @@ export const SettingsDeveloperSeedVaultScreen = () => {
                     />
                     <PWButton
                         variant='secondary'
-                        title='3. Bind service'
-                        onPress={onBind}
-                        isDisabled={isBusy}
-                    />
-                    <PWButton
-                        variant='secondary'
-                        title='4. Load authorized seeds'
+                        title='3. Load authorized seeds'
                         onPress={onLoadSeeds}
                         isDisabled={isBusy}
                     />
@@ -87,7 +78,7 @@ export const SettingsDeveloperSeedVaultScreen = () => {
                                             ? 'primary'
                                             : 'secondary'
                                     }
-                                    title={`#${account.index} ${account.address.slice(0, 8)}...${account.address.slice(-6)}${account.isAutosign ? ' (autosign)' : ''}`}
+                                    title={`#${account.index} ${account.address.slice(0, 8)}...${account.address.slice(-6)}`}
                                     onPress={() =>
                                         onSelectAddress(account.address)
                                     }
@@ -108,18 +99,6 @@ export const SettingsDeveloperSeedVaultScreen = () => {
                         variant='secondary'
                         title='Sign transaction (0 ALGO self-payment)'
                         onPress={onSignTransaction}
-                        isDisabled={isBusy}
-                    />
-                    <PWButton
-                        variant='secondary'
-                        title='Derive key material'
-                        onPress={onDeriveKeyMaterial}
-                        isDisabled={isBusy}
-                    />
-                    <PWButton
-                        variant='secondary'
-                        title='Unbind service'
-                        onPress={onUnbind}
                         isDisabled={isBusy}
                     />
                 </PWView>

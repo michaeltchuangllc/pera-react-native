@@ -31,12 +31,6 @@ const COPY: Record<SeedVaultChain, { title: I18nKey; description: I18nKey }> = {
             'onboarding.seed_vault.account_type.algorand_description',
         ),
     },
-    solana: {
-        title: i18nKey('onboarding.seed_vault.account_type.solana_title'),
-        description: i18nKey(
-            'onboarding.seed_vault.account_type.solana_description',
-        ),
-    },
 }
 
 export type SeedVaultAccountTypeOption = {

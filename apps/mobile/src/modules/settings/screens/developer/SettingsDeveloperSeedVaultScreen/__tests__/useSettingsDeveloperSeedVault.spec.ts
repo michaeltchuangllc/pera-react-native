@@ -11,35 +11,28 @@
  */
 import { act, renderHook } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import * as seedVault from '@mithiraj/keystore-seed-vault/native'
 import { useSettingsDeveloperSeedVault } from '../useSettingsDeveloperSeedVault'
 
-vi.mock('@mithiraj/keystore-seed-vault/native', () => ({
-    authorizeApp: vi.fn(),
-    bind: vi.fn(),
-    confirmDeriveKeyMaterial: vi.fn(),
-    confirmSignBytes: vi.fn(),
-    confirmSignTransaction: vi.fn(),
-    deriveKeyMaterial: vi.fn(),
-    getAuthorizedSeeds: vi.fn(),
-    getConstants: vi.fn(() => ({
-        PACKAGE: 'svc',
-        DERIVE_DOMAIN_PREFIX: 'passkey/',
-        DERIVE_MIN_LENGTH: 32,
-    })),
-    isConnected: vi.fn(() => false),
-    isInstalled: vi.fn(() => true),
-    isSupported: vi.fn(() => true),
-    signBytes: vi.fn(),
-    signTransaction: vi.fn(),
-    unbind: vi.fn(),
+const mocks = vi.hoisted(() => ({
+    binding: {
+        authorize: vi.fn(),
+        isAvailable: vi.fn(),
+        sign: vi.fn(),
+    },
+    loadVaultSeeds: vi.fn(),
+}))
+
+vi.mock('@utils/seedVault', () => ({
+    getSeedVaultBinding: () => mocks.binding,
+    isSeedVaultPlatformSupported: () => true,
+    loadVaultSeeds: mocks.loadVaultSeeds,
 }))
 
 const SEEDS = [
     {
-        authToken: 1,
+        id: '1',
         name: 'seed',
-        accounts: [{ id: 1, address: 'ADDR', name: 'a' }],
+        accounts: [{ index: 0, address: 'ADDR', publicKey: new Uint8Array() }],
     },
 ]
 
@@ -49,9 +42,7 @@ describe('useSettingsDeveloperSeedVault', () => {
     })
 
     it('loads seeds and selects the first account', async () => {
-        vi.mocked(seedVault.getAuthorizedSeeds).mockResolvedValue(
-            SEEDS as never,
-        )
+        mocks.loadVaultSeeds.mockResolvedValue(SEEDS)
         const { result } = renderHook(() => useSettingsDeveloperSeedVault())
 
         await act(() => result.current.onLoadSeeds())
@@ -65,35 +56,33 @@ describe('useSettingsDeveloperSeedVault', () => {
 
         await act(() => result.current.onSignBytes())
 
-        expect(seedVault.signBytes).not.toHaveBeenCalled()
+        expect(mocks.binding.sign).not.toHaveBeenCalled()
         expect(result.current.log[0]).toContain('select an account first')
     })
 
-    it('signs bytes after the user confirms', async () => {
-        vi.mocked(seedVault.getAuthorizedSeeds).mockResolvedValue(
-            SEEDS as never,
-        )
-        vi.mocked(seedVault.confirmSignBytes).mockResolvedValue(true)
-        vi.mocked(seedVault.signBytes).mockResolvedValue(new Uint8Array(64))
+    it('signs bytes with the key id of the selected account', async () => {
+        mocks.loadVaultSeeds.mockResolvedValue(SEEDS)
+        mocks.binding.sign.mockResolvedValue(new Uint8Array(64))
         const { result } = renderHook(() => useSettingsDeveloperSeedVault())
         await act(() => result.current.onLoadSeeds())
 
         await act(() => result.current.onSignBytes())
 
-        expect(seedVault.signBytes).toHaveBeenCalledWith(
-            'ADDR',
-            expect.any(Uint8Array),
-        )
+        expect(mocks.binding.sign).toHaveBeenCalledWith({
+            id: '1/0',
+            data: expect.any(Uint8Array),
+            intent: 'bytes',
+        })
         expect(result.current.log[0]).toContain('64 bytes')
     })
 
-    it('logs errors from the native module', async () => {
-        vi.mocked(seedVault.bind).mockRejectedValue(new Error('no service'))
+    it('logs errors from the binding', async () => {
+        mocks.binding.authorize.mockRejectedValue(new Error('no service'))
         const { result } = renderHook(() => useSettingsDeveloperSeedVault())
 
-        await act(() => result.current.onBind())
+        await act(() => result.current.onAuthorize())
 
-        expect(result.current.log[0]).toBe('Bind failed: no service')
+        expect(result.current.log[0]).toBe('Authorize app failed: no service')
         expect(result.current.isBusy).toBe(false)
     })
 })

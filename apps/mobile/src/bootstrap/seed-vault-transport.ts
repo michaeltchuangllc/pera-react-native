@@ -9,84 +9,42 @@
  See the License for the specific language governing permissions and
  limitations under the License
  */
-import {
-    bind,
-    confirmSignTransaction,
-    getAuthorizedSeeds,
-    isSupported,
-    signTransaction,
-    solana,
-} from '@mithiraj/keystore-seed-vault/native'
-import { base58 } from '@scure/base'
 import { SEED_VAULT_MANUFACTURER } from '@perawallet/wallet-core-hardware-wallet'
 import type {
     HardwareWalletRegistry,
     HardwareWalletTransport,
     HardwareWalletTransportProvider,
 } from '@perawallet/wallet-extension-hardware-wallet'
+import {
+    getSeedVaultBinding,
+    isSeedVaultPlatformSupported,
+    loadVaultSeeds,
+} from '@utils/seedVault'
 
 const accountOf = async (deviceId: string, accountIndex: number) => {
-    await bind()
-    const seed = (await getAuthorizedSeeds()).find(
-        ({ id }) => String(id) === deviceId,
-    )
+    const seed = (await loadVaultSeeds()).find(({ id }) => id === deviceId)
     const account = seed?.accounts.find(({ index }) => index === accountIndex)
-    if (!account) {
+    if (!seed || !account) {
         throw new Error('The Seed Vault account is no longer authorized')
     }
-    return account
+    return { ...account, keyId: `${seed.id}/${account.index}` }
 }
 
 const createTransport = (deviceId: string): HardwareWalletTransport => ({
     getAddress: async accountIndex => {
         const { address, publicKey } = await accountOf(deviceId, accountIndex)
-        return {
-            address,
-            publicKey: Uint8Array.from(atob(publicKey), c => c.charCodeAt(0)),
-            accountIndex,
-        }
+        return { address, publicKey, accountIndex }
     },
     // Resolves to the complete signed transaction, not a bare signature.
     signTransaction: async (accountIndex, payload) => {
-        const { address } = await accountOf(deviceId, accountIndex)
-        if (!(await confirmSignTransaction(address, payload))) {
-            throw new Error('Seed Vault signing was not approved')
-        }
-        const signed = await signTransaction(address, payload)
-        if (!signed) throw new Error('Seed Vault returned no signature')
+        const { keyId } = await accountOf(deviceId, accountIndex)
+        const signed = await getSeedVaultBinding().sign({
+            id: keyId,
+            data: payload,
+            intent: 'transaction',
+        })
+        if (!signed) throw new Error('Seed Vault signing was not approved')
         return signed
-    },
-    signMessage: async () => {
-        throw new Error('Seed Vault message signing is not supported')
-    },
-    getAppVersion: async () => ({ major: 0, minor: 0, patch: 0 }),
-    disconnect: async () => undefined,
-})
-
-const SOLANA_CHAIN_ID = 'solana'
-
-const solanaAccountOf = async (deviceId: string, accountIndex: number) => {
-    const seed = (await solana.getAuthorizedSeeds()).find(
-        ({ authToken }) => String(authToken) === deviceId,
-    )
-    const account = seed?.accounts[accountIndex]
-    if (!account) {
-        throw new Error('The Seed Vault account is no longer authorized')
-    }
-    return account
-}
-
-const createSolanaTransport = (deviceId: string): HardwareWalletTransport => ({
-    getAddress: async accountIndex => {
-        const { address } = await solanaAccountOf(deviceId, accountIndex)
-        return { address, publicKey: base58.decode(address), accountIndex }
-    },
-    // Resolves to the bare 64-byte Ed25519 signature over the message.
-    signTransaction: async (accountIndex, payload) => {
-        const { address } = await solanaAccountOf(deviceId, accountIndex)
-        const signature = await solana.signTransaction(address, payload)
-        if (!signature) throw new Error('Seed Vault signing was not approved')
-        return signature
     },
     signMessage: async () => {
         throw new Error('Seed Vault message signing is not supported')
@@ -100,11 +58,8 @@ const seedVaultTransportProvider: HardwareWalletTransportProvider = {
     transportType: 'ipc',
     // Seeds are chosen in the Seed Vault's own UI, never scanned for.
     scan: () => () => undefined,
-    connect: async (deviceId, chainId) =>
-        chainId === SOLANA_CHAIN_ID
-            ? createSolanaTransport(deviceId)
-            : createTransport(deviceId),
-    isSupported: async () => isSupported(),
+    connect: async deviceId => createTransport(deviceId),
+    isSupported: async () => isSeedVaultPlatformSupported(),
 }
 
 export const registerSeedVaultTransport = (

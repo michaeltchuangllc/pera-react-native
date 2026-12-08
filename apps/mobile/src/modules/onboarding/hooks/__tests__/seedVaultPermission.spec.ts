@@ -25,13 +25,9 @@ vi.mock('react-native', () => ({
     },
 }))
 
-vi.mock('@mithiraj/keystore-seed-vault/native', () => ({
-    getConstants: () => ({ PACKAGE: 'com.example.vault' }),
-}))
-
 import { requestSeedVaultPermission } from '../seedVaultPermission'
 
-const PERMISSION = 'com.example.vault.ACCESS_SEED_VAULT'
+const PERMISSION = 'com.michaeltchuang.seedvault.service.ACCESS_SEED_VAULT'
 
 describe('requestSeedVaultPermission', () => {
     beforeEach(() => {

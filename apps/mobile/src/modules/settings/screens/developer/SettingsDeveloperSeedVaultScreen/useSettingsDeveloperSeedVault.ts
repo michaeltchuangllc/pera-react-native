@@ -13,22 +13,11 @@
 import { useCallback, useState } from 'react'
 import { Platform } from 'react-native'
 import {
-    authorizeApp,
-    bind,
-    confirmDeriveKeyMaterial,
-    confirmSignBytes,
-    confirmSignTransaction,
-    deriveKeyMaterial,
-    getAuthorizedSeeds,
-    getConstants,
-    isConnected,
-    isInstalled,
-    isSupported,
-    signBytes,
-    signTransaction,
-    unbind,
-    type AlgorandSeedVaultSeed,
-} from '@mithiraj/keystore-seed-vault/native'
+    getSeedVaultBinding,
+    isSeedVaultPlatformSupported,
+    loadVaultSeeds,
+    type VaultSeed,
+} from '@utils/seedVault'
 // Debug-only: builds a throwaway unsigned payment to exercise the signer
 /* oxlint-disable pera/no-algorand-sdk-imports */
 import {
@@ -36,10 +25,13 @@ import {
     makePaymentTxnWithSuggestedParamsFromObject,
 } from 'algosdk'
 /* oxlint-enable pera/no-algorand-sdk-imports */
-import { toError, type Nullable } from '@perawallet/wallet-core-shared'
+import {
+    toError,
+    type Nullable,
+    type Optional,
+} from '@perawallet/wallet-core-shared'
 
 const MESSAGE = new TextEncoder().encode('Seed Vault')
-const DERIVE_INFO = new TextEncoder().encode('pera-debug')
 const TESTNET_GENESIS_HASH = Uint8Array.from(
     atob('SGO1GKSzyE7IEPItTxCByw9x8FmnrCDexi9/cOUJOiI='),
     char => char.charCodeAt(0),
@@ -48,31 +40,28 @@ const TESTNET_GENESIS_HASH = Uint8Array.from(
 const toHex = (bytes: Uint8Array) =>
     Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('')
 
-const preview = (bytes: Nullable<Uint8Array>) =>
+const preview = (bytes: Nullable<Optional<Uint8Array>>) =>
     bytes ? `${bytes.length} bytes: ${toHex(bytes).slice(0, 32)}...` : 'null'
 
 export type UseSettingsDeveloperSeedVaultResult = {
     isAvailable: boolean
     isBusy: boolean
-    seeds: AlgorandSeedVaultSeed[]
+    seeds: VaultSeed[]
     selectedAddress: Nullable<string>
     log: string[]
     onSelectAddress: (address: string) => void
     onCheckInstalled: () => void
-    onBind: () => void
-    onUnbind: () => void
     onAuthorize: () => void
     onLoadSeeds: () => void
     onSignBytes: () => void
     onSignTransaction: () => void
-    onDeriveKeyMaterial: () => void
     onClearLog: () => void
 }
 
 export const useSettingsDeveloperSeedVault =
     (): UseSettingsDeveloperSeedVaultResult => {
         const [isBusy, setIsBusy] = useState(false)
-        const [seeds, setSeeds] = useState<AlgorandSeedVaultSeed[]>([])
+        const [seeds, setSeeds] = useState<VaultSeed[]>([])
         const [selectedAddress, setSelectedAddress] =
             useState<Nullable<string>>(null)
         const [log, setLog] = useState<string[]>([])
@@ -110,33 +99,19 @@ export const useSettingsDeveloperSeedVault =
                 run('Check', async () =>
                     JSON.stringify({
                         platform: Platform.OS,
-                        moduleLinked: isSupported(),
-                        serviceInstalled: isInstalled(),
-                        connected: isConnected(),
-                        package: getConstants().PACKAGE,
+                        serviceAvailable:
+                            await getSeedVaultBinding().isAvailable(),
                     }),
                 ),
-            [run],
-        )
-
-        const onBind = useCallback(
-            () => run('Bind', async () => `service ready = ${await bind()}`),
-            [run],
-        )
-
-        const onUnbind = useCallback(
-            () =>
-                run('Unbind', async () => {
-                    unbind()
-                    return 'unbound'
-                }),
             [run],
         )
 
         const onAuthorize = useCallback(
             () =>
                 run('Authorize app', async () =>
-                    (await authorizeApp()) ? 'approved' : 'cancelled',
+                    (await getSeedVaultBinding().authorize())
+                        ? 'approved'
+                        : 'cancelled',
                 ),
             [run],
         )
@@ -144,7 +119,7 @@ export const useSettingsDeveloperSeedVault =
         const onLoadSeeds = useCallback(
             () =>
                 run('Authorized seeds', async () => {
-                    const loaded = await getAuthorizedSeeds()
+                    const loaded = await loadVaultSeeds()
                     setSeeds(loaded)
                     const first = loaded[0]?.accounts[0]?.address ?? null
                     setSelectedAddress(current => current ?? first)
@@ -156,15 +131,31 @@ export const useSettingsDeveloperSeedVault =
             [run],
         )
 
+        const keyIdOf = useCallback(
+            (address: string) => {
+                for (const seed of seeds) {
+                    const account = seed.accounts.find(
+                        item => item.address === address,
+                    )
+                    if (account) return `${seed.id}/${account.index}`
+                }
+                throw new Error('Selected account is not in the loaded seeds')
+            },
+            [seeds],
+        )
+
         const onSignBytes = useCallback(
             () =>
-                withAddress('Sign bytes', async address => {
-                    if (!(await confirmSignBytes(address, MESSAGE))) {
-                        return 'not approved'
-                    }
-                    return preview(await signBytes(address, MESSAGE))
-                }),
-            [withAddress],
+                withAddress('Sign bytes', async address =>
+                    preview(
+                        await getSeedVaultBinding().sign({
+                            id: keyIdOf(address),
+                            data: MESSAGE,
+                            intent: 'bytes',
+                        }),
+                    ),
+                ),
+            [withAddress, keyIdOf],
         )
 
         const onSignTransaction = useCallback(
@@ -186,58 +177,31 @@ export const useSettingsDeveloperSeedVault =
                             },
                         }),
                     )
-                    if (!(await confirmSignTransaction(address, transaction))) {
-                        return 'not approved'
-                    }
-                    return preview(await signTransaction(address, transaction))
-                }),
-            [withAddress],
-        )
-
-        const onDeriveKeyMaterial = useCallback(
-            () =>
-                withAddress('Derive key material', async address => {
-                    const domain = `${getConstants().DERIVE_DOMAIN_PREFIX}pera-debug`
-                    const length = getConstants().DERIVE_MIN_LENGTH
-                    if (
-                        !(await confirmDeriveKeyMaterial(
-                            address,
-                            domain,
-                            DERIVE_INFO,
-                            length,
-                        ))
-                    ) {
-                        return 'not approved'
-                    }
                     return preview(
-                        await deriveKeyMaterial(
-                            address,
-                            domain,
-                            DERIVE_INFO,
-                            length,
-                        ),
+                        await getSeedVaultBinding().sign({
+                            id: keyIdOf(address),
+                            data: transaction,
+                            intent: 'transaction',
+                        }),
                     )
                 }),
-            [withAddress],
+            [withAddress, keyIdOf],
         )
 
         const onClearLog = useCallback(() => setLog([]), [])
 
         return {
-            isAvailable: isSupported(),
+            isAvailable: isSeedVaultPlatformSupported(),
             isBusy,
             seeds,
             selectedAddress,
             log,
             onSelectAddress: setSelectedAddress,
             onCheckInstalled,
-            onBind,
-            onUnbind,
             onAuthorize,
             onLoadSeeds,
             onSignBytes,
             onSignTransaction,
-            onDeriveKeyMaterial,
             onClearLog,
         }
     }

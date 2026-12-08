@@ -13,14 +13,11 @@
 // PermissionsAndroid is Android-only by design; Seed Vault is only supported on Android.
 // eslint-disable-next-line react-native/split-platform-components
 import { PermissionsAndroid, type Permission } from 'react-native'
-import { getConstants } from '@mithiraj/keystore-seed-vault/native'
+import { SEED_VAULT_PERMISSION } from '@utils/seedVault'
 
-// The service declares ACCESS_SEED_VAULT as a dangerous permission, so binding
-// to it is denied until the user grants it at runtime; declaring it in the
-// manifest is not enough.
+// The manifest declaration is not enough; the service needs a runtime grant.
 export const requestSeedVaultPermission = async (): Promise<boolean> => {
-    const permission =
-        `${getConstants().PACKAGE}.ACCESS_SEED_VAULT` as Permission
+    const permission = SEED_VAULT_PERMISSION as Permission
     if (await PermissionsAndroid.check(permission)) return true
     const result = await PermissionsAndroid.request(permission)
     return result === PermissionsAndroid.RESULTS.GRANTED

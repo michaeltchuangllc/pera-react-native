@@ -55,9 +55,8 @@ const redirections: AliasEntry[] = [
         replacement: testUtil('victory-native-stub.tsx'),
     },
     {
-        // The Seed Vault bridge loads expo-modules-core natively; tests
-        // use a stub that reports the service as unsupported.
-        find: '@mithiraj/keystore-seed-vault/native',
+        // The real package needs the native runtime.
+        find: '@mithiraj/seed-vault',
         replacement: testUtil('seed-vault-stub.ts'),
     },
     {

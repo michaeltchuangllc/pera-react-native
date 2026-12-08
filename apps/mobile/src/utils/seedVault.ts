@@ -1,0 +1,77 @@
+/*
+ Copyright 2022-2026 Pera Wallet, LDA
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License
+ */
+
+import { Platform } from 'react-native'
+import type { Optional } from '@perawallet/wallet-core-shared'
+import {
+    createSeedVaultServiceBinding,
+    type SeedVaultKey,
+    type SeedVaultServiceBinding,
+} from '@mithiraj/seed-vault'
+
+// The service declares this as a dangerous permission, so it must be granted at runtime.
+export const SEED_VAULT_PERMISSION =
+    'com.michaeltchuang.seedvault.service.ACCESS_SEED_VAULT'
+
+type VaultAccount = {
+    /** Position of the account within its seed. */
+    index: number
+    address: string
+    publicKey: Uint8Array
+}
+
+export type VaultSeed = {
+    id: string
+    name: string
+    accounts: VaultAccount[]
+}
+
+let binding: Optional<SeedVaultServiceBinding>
+
+// Created lazily so importing this module never touches the native module.
+export const getSeedVaultBinding = (): SeedVaultServiceBinding => {
+    binding ??= createSeedVaultServiceBinding()
+    return binding
+}
+
+export const isSeedVaultPlatformSupported = (): boolean =>
+    Platform.OS === 'android'
+
+const seedIdOf = (key: SeedVaultKey): string =>
+    String(key.metadata?.seedId ?? key.id.split('/')[0])
+
+const accountIndexOf = (key: SeedVaultKey): number =>
+    Number(key.metadata?.accountIndex ?? key.id.split('/')[1])
+
+/** Lists the authorized seeds, each with the accounts the binding can address. */
+export const loadVaultSeeds = async (): Promise<VaultSeed[]> => {
+    const vault = getSeedVaultBinding()
+    const keys = await vault.keys()
+    const seeds = new Map<string, VaultSeed>()
+    for (const key of keys) {
+        const address = vault.address(key.id)
+        if (!address) continue
+        const seedId = seedIdOf(key)
+        const seed = seeds.get(seedId) ?? {
+            id: seedId,
+            name: key.name ?? '',
+            accounts: [],
+        }
+        seed.accounts.push({
+            index: accountIndexOf(key),
+            address,
+            publicKey: key.publicKey,
+        })
+        seeds.set(seedId, seed)
+    }
+    return [...seeds.values()]
+}

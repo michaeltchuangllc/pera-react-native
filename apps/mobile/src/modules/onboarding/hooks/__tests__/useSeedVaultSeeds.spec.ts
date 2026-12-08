@@ -42,7 +42,7 @@ describe('useSeedVaultSeeds', () => {
     it('loads the authorized seeds for the chain', async () => {
         mocks.loadSeedVaultSeeds.mockResolvedValue([seed14, seed15])
 
-        const { result } = renderHook(() => useSeedVaultSeeds('solana'))
+        const { result } = renderHook(() => useSeedVaultSeeds('algorand'))
 
         await waitFor(() => expect(result.current.isLoading).toBe(false))
         expect(result.current.seeds).toEqual([seed14, seed15])
@@ -54,7 +54,7 @@ describe('useSeedVaultSeeds', () => {
             seed15,
         ])
 
-        const { result } = renderHook(() => useSeedVaultSeeds('solana'))
+        const { result } = renderHook(() => useSeedVaultSeeds('algorand'))
 
         await waitFor(() => expect(result.current.isLoading).toBe(false))
         expect(result.current.seeds[0].name).not.toBe('')

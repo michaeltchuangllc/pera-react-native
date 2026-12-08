@@ -1,0 +1,66 @@
+/*
+ Copyright 2022-2026 Pera Wallet, LDA
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at http://www.apache.org/licenses/LICENSE-2.0
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License
+ */
+
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+
+const binding = vi.hoisted(() => ({
+    keys: vi.fn(),
+    address: vi.fn(),
+}))
+
+vi.mock('@mithiraj/seed-vault', () => ({
+    createSeedVaultServiceBinding: () => binding,
+}))
+
+import { loadVaultSeeds } from '../seedVault'
+
+const key = (seedId: string, accountIndex: number, name: string) => ({
+    id: `${seedId}/${accountIndex}`,
+    algorithm: 'Falcon-1024',
+    publicKey: new Uint8Array([accountIndex]),
+    name,
+    metadata: { seedId, accountIndex },
+})
+
+describe('loadVaultSeeds', () => {
+    beforeEach(() => {
+        vi.clearAllMocks()
+    })
+
+    it('groups keys into seeds and resolves addresses through the binding', async () => {
+        binding.keys.mockResolvedValue([
+            key('1', 0, 'First'),
+            key('1', 1, 'First'),
+            key('2', 0, 'Second'),
+        ])
+        binding.address.mockImplementation((id: string) => `ADDR_${id}`)
+
+        const seeds = await loadVaultSeeds()
+
+        expect(seeds.map(({ id, accounts }) => [id, accounts.length])).toEqual([
+            ['1', 2],
+            ['2', 1],
+        ])
+        expect(seeds[0].accounts[1]).toEqual({
+            index: 1,
+            address: 'ADDR_1/1',
+            publicKey: new Uint8Array([1]),
+        })
+    })
+
+    it('skips keys the binding has no address for', async () => {
+        binding.keys.mockResolvedValue([key('1', 0, 'First')])
+        binding.address.mockReturnValue(undefined)
+
+        await expect(loadVaultSeeds()).resolves.toEqual([])
+    })
+})

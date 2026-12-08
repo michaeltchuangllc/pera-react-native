@@ -10,31 +10,13 @@
  limitations under the License
  */
 
-// The real package loads expo-modules-core, which needs the native runtime.
-// Tests see Seed Vault as unsupported, like any non-Android platform.
+// The real package needs the native runtime; tests see Seed Vault as unavailable.
 
-export const isSupported = () => false
-export const isInstalled = () => false
-export const isConnected = () => false
-export const getConstants = () => ({
-    PACKAGE: '',
-    DERIVE_DOMAIN_PREFIX: '',
-    DERIVE_MIN_LENGTH: 0,
-    DERIVE_MAX_LENGTH: 0,
-    MAX_BATCH_TRANSACTIONS: 0,
+export const createSeedVaultServiceBinding = () => ({
+    isAvailable: async () => false,
+    authorize: async () => false,
+    address: () => undefined,
+    keys: async () => [],
+    sign: async () => null,
+    signBatch: async () => null,
 })
-export const bind = async () => false
-export const unbind = () => undefined
-export const authorizeApp = async () => false
-export const getAuthorizedSeeds = async () => []
-
-export const solana = {
-    isSupported: () => false,
-    isInstalled: () => false,
-    hasUnauthorizedSeeds: () => false,
-    getPermission: () => '',
-    getAuthorizedSeeds: async () => [],
-    authorizeSeed: async () => 0,
-    signMessage: async () => null,
-    signTransaction: async () => null,
-}

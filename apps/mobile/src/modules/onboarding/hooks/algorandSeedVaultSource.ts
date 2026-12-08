@@ -10,25 +10,23 @@
  limitations under the License
  */
 
-import {
-    authorizeApp,
-    bind,
-    getAuthorizedSeeds,
-    isSupported,
-} from '@mithiraj/keystore-seed-vault/native'
 import { ALGORAND_CHAIN_ID } from '@modules/algorand/chain-id'
+import {
+    getSeedVaultBinding,
+    isSeedVaultPlatformSupported,
+    loadVaultSeeds,
+} from '@utils/seedVault'
 import { requestSeedVaultPermission } from './seedVaultPermission'
 import type { SeedVaultSource } from './seedVaultTypes'
 
 export const algorandSeedVaultSource: SeedVaultSource = {
     chainId: ALGORAND_CHAIN_ID,
-    isSupported,
+    isSupported: isSeedVaultPlatformSupported,
     loadSeeds: async () => {
         if (!(await requestSeedVaultPermission())) return null
-        await bind()
-        const seeds = await getAuthorizedSeeds()
+        const seeds = await loadVaultSeeds()
         return seeds.map(seed => ({
-            id: String(seed.id),
+            id: seed.id,
             name: seed.name,
             // Only the first account is offered until multi-account import is enabled.
             accounts: seed.accounts
@@ -36,5 +34,5 @@ export const algorandSeedVaultSource: SeedVaultSource = {
                 .map(({ index, address }) => ({ index, address })),
         }))
     },
-    authorizeSeed: authorizeApp,
+    authorizeSeed: () => getSeedVaultBinding().authorize(),
 }
