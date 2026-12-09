@@ -56,7 +56,7 @@ const redirections: AliasEntry[] = [
     },
     {
         // The real package needs the native runtime.
-        find: '@mithiraj/seed-vault',
+        find: '@algorandecosystem/seed-vault',
         replacement: testUtil('seed-vault-stub.ts'),
     },
     {

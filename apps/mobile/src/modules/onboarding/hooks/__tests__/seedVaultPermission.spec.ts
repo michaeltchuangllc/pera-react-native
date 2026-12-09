@@ -27,7 +27,8 @@ vi.mock('react-native', () => ({
 
 import { requestSeedVaultPermission } from '../seedVaultPermission'
 
-const PERMISSION = 'com.michaeltchuang.seedvault.service.ACCESS_SEED_VAULT'
+const PERMISSION =
+    'io.github.michaeltchuangllc.seedvault.service.ACCESS_SEED_VAULT'
 
 describe('requestSeedVaultPermission', () => {
     beforeEach(() => {

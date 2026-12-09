@@ -42,6 +42,12 @@ export const SeedVaultSelectSeedScreen = () => {
                         {t('onboarding.seed_vault.select_seed.empty')}
                     </PWText>
                     <PWButton
+                        testID='seed_vault_authorize_button'
+                        title={t('onboarding.seed_vault.select_seed.authorize')}
+                        variant='primary'
+                        onPress={() => void handleAuthorizeAnotherSeed()}
+                    />
+                    <PWButton
                         testID='seed_vault_refresh_button'
                         title={t('onboarding.seed_vault.select_seed.refresh')}
                         variant='secondary'

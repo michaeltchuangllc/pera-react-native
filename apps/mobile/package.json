@@ -47,7 +47,7 @@
     "@joe-p/react-native-falcon": "catalog:",
     "@ledgerhq/react-native-hid": "catalog:",
     "@lottiefiles/dotlottie-react": "catalog:",
-    "@mithiraj/seed-vault": "catalog:",
+    "@algorandecosystem/seed-vault": "catalog:",
     "@perawallet/wallet-core-accounts": "workspace:*",
     "@perawallet/wallet-core-app-integrity": "workspace:*",
     "@perawallet/wallet-core-assets": "workspace:*",

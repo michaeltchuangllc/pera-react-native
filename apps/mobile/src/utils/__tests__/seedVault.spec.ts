@@ -17,7 +17,7 @@ const binding = vi.hoisted(() => ({
     address: vi.fn(),
 }))
 
-vi.mock('@mithiraj/seed-vault', () => ({
+vi.mock('@algorandecosystem/seed-vault', () => ({
     createSeedVaultServiceBinding: () => binding,
 }))
 

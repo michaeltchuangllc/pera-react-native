@@ -16,11 +16,11 @@ import {
     createSeedVaultServiceBinding,
     type SeedVaultKey,
     type SeedVaultServiceBinding,
-} from '@mithiraj/seed-vault'
+} from '@algorandecosystem/seed-vault'
 
 // The service declares this as a dangerous permission, so it must be granted at runtime.
 export const SEED_VAULT_PERMISSION =
-    'com.michaeltchuang.seedvault.service.ACCESS_SEED_VAULT'
+    'io.github.michaeltchuangllc.seedvault.service.ACCESS_SEED_VAULT'
 
 type VaultAccount = {
     /** Position of the account within its seed. */
