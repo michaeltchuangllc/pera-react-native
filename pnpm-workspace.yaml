@@ -30,7 +30,7 @@ catalog:
   "@expensify/react-native-wallet": 0.1.41
   "@expo/app-integrity": 58.0.2
   "@joe-p/react-native-falcon": 0.1.0
-  "@algorandecosystem/seed-vault": 0.1.0
+  "@mithiraj/seed-vault": 1.0.0
   "@ledgerhq/errors": ^6.35.0
   # Exact: each release pins its own axios and @ledgerhq/* dependencies exactly,
   # so a range would drift the Ledger transport copies out from under it.
@@ -221,7 +221,7 @@ minimumReleaseAgeExclude:
   - '@algorandfoundation/react-native-keystore'
   - '@algorandfoundation/react-native-passkey-autofill'
   - '@joe-p/react-native-falcon'
-  - '@algorandecosystem/seed-vault'
+  - '@mithiraj/seed-vault'
   - '@perawallet/walletconnect'
   - falcon-1024
   # First-party: sole maintainer fredamsouza, SLSA provenance on the launcher and
