@@ -2799,6 +2799,8 @@
             "seed_vault_description": "Import Algorand or Solana accounts from Seed Vault on this device",
             "seed_vault_error_title": "Algorand Seed Vault nicht verfügbar",
             "seed_vault_error_body": "Autorisiere Pera in Algorand Seed Vault und versuche es erneut.",
+            "solana_seed_vault_error_title": "Solana Seed Vault unavailable",
+            "solana_seed_vault_error_body": "We couldn't import accounts from Solana Seed Vault. Make sure it is set up and try again.",
             "pera_web_title": "Aus Legacy-Web-Wallet wiederherstellen",
             "pera_web_description": "Algorand-Wallet aus Pera Web importieren",
             "cloud_backup_title": "Aus Cloud-Backup wiederherstellen",
@@ -2813,7 +2815,9 @@
             "account_type": {
                 "title": "Select Account Type",
                 "algorand_title": "Algorand",
-                "algorand_description": "Import Algorand account from Seed Vault"
+                "algorand_description": "Import Algorand account from Seed Vault",
+                "solana_title": "Solana",
+                "solana_description": "Import Solana account from Seed Vault"
             },
             "select_seed": {
                 "title": "Select Seed",
@@ -3302,6 +3306,8 @@
         "manage_cache": "Cache verwalten",
         "app_integrity": "App-Integrität",
         "seed_vault": "Algorand Seed Vault",
+        "solana_seed_vault": "Solana Seed Vault",
+        "select_seed_vault": "Select Seed Vault",
         "messages": "Nachrichten"
     },
     "search": {

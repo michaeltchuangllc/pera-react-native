@@ -14,13 +14,18 @@ import { Platform } from 'react-native'
 import type { Optional } from '@perawallet/wallet-core-shared'
 import {
     createSeedVaultServiceBinding,
+    createSolanaSeedVaultServiceBinding,
     type SeedVaultKey,
     type SeedVaultServiceBinding,
-} from '@algorandecosystem/seed-vault'
+    type SolanaSeedVaultServiceBinding,
+} from '@mithiraj/seed-vault'
 
 // The service declares this as a dangerous permission, so it must be granted at runtime.
 export const SEED_VAULT_PERMISSION =
     'io.github.michaeltchuangllc.seedvault.service.ACCESS_SEED_VAULT'
+
+export const SOLANA_SEED_VAULT_PERMISSION =
+    'com.solanamobile.seedvault.ACCESS_SEED_VAULT'
 
 type VaultAccount = {
     /** Position of the account within its seed. */
@@ -35,12 +40,23 @@ export type VaultSeed = {
     accounts: VaultAccount[]
 }
 
+export type SolanaVaultSeed = Omit<VaultSeed, 'accounts'> & {
+    accounts: (VaultAccount & { keyId: string })[]
+}
+
 let binding: Optional<SeedVaultServiceBinding>
 
 // Created lazily so importing this module never touches the native module.
 export const getSeedVaultBinding = (): SeedVaultServiceBinding => {
     binding ??= createSeedVaultServiceBinding()
     return binding
+}
+
+let solanaBinding: Optional<SolanaSeedVaultServiceBinding>
+
+export const getSolanaSeedVaultBinding = (): SolanaSeedVaultServiceBinding => {
+    solanaBinding ??= createSolanaSeedVaultServiceBinding()
+    return solanaBinding
 }
 
 export const isSeedVaultPlatformSupported = (): boolean =>
@@ -68,6 +84,30 @@ export const loadVaultSeeds = async (): Promise<VaultSeed[]> => {
         }
         seed.accounts.push({
             index: accountIndexOf(key),
+            address,
+            publicKey: key.publicKey,
+        })
+        seeds.set(seedId, seed)
+    }
+    return [...seeds.values()]
+}
+
+// Solana accounts have no stable index, so the position within the seed stands in for it.
+export const loadSolanaVaultSeeds = async (): Promise<SolanaVaultSeed[]> => {
+    const vault = getSolanaSeedVaultBinding()
+    const seeds = new Map<string, SolanaVaultSeed>()
+    for (const key of await vault.keys()) {
+        const address = vault.address(key.id)
+        if (!address) continue
+        const seedId = String(key.metadata?.authToken ?? key.id.split('/')[0])
+        const seed = seeds.get(seedId) ?? {
+            id: seedId,
+            name: key.name ?? '',
+            accounts: [],
+        }
+        seed.accounts.push({
+            index: seed.accounts.length,
+            keyId: key.id,
             address,
             publicKey: key.publicKey,
         })

@@ -17,11 +17,12 @@ const binding = vi.hoisted(() => ({
     address: vi.fn(),
 }))
 
-vi.mock('@algorandecosystem/seed-vault', () => ({
+vi.mock('@mithiraj/seed-vault', () => ({
     createSeedVaultServiceBinding: () => binding,
+    createSolanaSeedVaultServiceBinding: () => binding,
 }))
 
-import { loadVaultSeeds } from '../seedVault'
+import { loadSolanaVaultSeeds, loadVaultSeeds } from '../seedVault'
 
 const key = (seedId: string, accountIndex: number, name: string) => ({
     id: `${seedId}/${accountIndex}`,
@@ -62,5 +63,41 @@ describe('loadVaultSeeds', () => {
         binding.address.mockReturnValue(undefined)
 
         await expect(loadVaultSeeds()).resolves.toEqual([])
+    })
+})
+
+describe('loadSolanaVaultSeeds', () => {
+    beforeEach(() => {
+        vi.clearAllMocks()
+    })
+
+    it('groups keys by auth token and indexes accounts by position', async () => {
+        const solanaKey = (authToken: string, accountId: string) => ({
+            id: `${authToken}/${accountId}`,
+            algorithm: 'Ed25519',
+            publicKey: new Uint8Array([1]),
+            name: 'Solana seed',
+            metadata: { authToken, accountId },
+        })
+        binding.keys.mockResolvedValue([
+            solanaKey('5', '30'),
+            solanaKey('5', '31'),
+        ])
+        binding.address.mockImplementation((id: string) => `SOL_${id}`)
+
+        const seeds = await loadSolanaVaultSeeds()
+
+        expect(seeds).toHaveLength(1)
+        expect(seeds[0].id).toBe('5')
+        expect(
+            seeds[0].accounts.map(({ index, keyId, address }) => [
+                index,
+                keyId,
+                address,
+            ]),
+        ).toEqual([
+            [0, '5/30', 'SOL_5/30'],
+            [1, '5/31', 'SOL_5/31'],
+        ])
     })
 })

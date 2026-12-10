@@ -11,6 +11,7 @@
  */
 
 import { algorandSeedVaultSource } from './algorandSeedVaultSource'
+import { solanaSeedVaultSource } from './solanaSeedVaultSource'
 import type { SeedVaultChain, SeedVaultSource } from './seedVaultTypes'
 
 export type {
@@ -21,6 +22,7 @@ export type {
 
 const SOURCES: Record<SeedVaultChain, SeedVaultSource> = {
     algorand: algorandSeedVaultSource,
+    solana: solanaSeedVaultSource,
 }
 
 export const SEED_VAULT_CHAINS = Object.keys(SOURCES) as SeedVaultChain[]

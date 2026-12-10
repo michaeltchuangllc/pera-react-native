@@ -13,7 +13,7 @@
 import type { ChainId } from '@perawallet/wallet-core-chain-contract'
 import type { Nullable } from '@perawallet/wallet-core-shared'
 
-export type SeedVaultChain = 'algorand'
+export type SeedVaultChain = 'algorand' | 'solana'
 
 export type SeedVaultAccount = {
     /** Position of the account within its seed. */

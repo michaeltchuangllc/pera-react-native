@@ -20,3 +20,5 @@ export const createSeedVaultServiceBinding = () => ({
     sign: async () => null,
     signBatch: async () => null,
 })
+
+export const createSolanaSeedVaultServiceBinding = createSeedVaultServiceBinding

@@ -38,6 +38,7 @@ import type { ImportFlowParamList } from '../../routes/types'
 
 const CHAIN_NAME_KEYS: Record<SeedVaultChain, I18nKey> = {
     algorand: i18nKey('onboarding.seed_vault.account_type.algorand_title'),
+    solana: i18nKey('onboarding.seed_vault.account_type.solana_title'),
 }
 
 export type UseSeedVaultSelectAccountsScreenResult = {

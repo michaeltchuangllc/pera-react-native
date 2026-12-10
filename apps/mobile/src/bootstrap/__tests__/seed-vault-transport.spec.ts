@@ -14,11 +14,15 @@ import { createHardwareWalletRegistry } from '@perawallet/wallet-extension-hardw
 
 const vault = vi.hoisted(() => ({
     loadVaultSeeds: vi.fn(),
+    loadSolanaVaultSeeds: vi.fn(),
     sign: vi.fn(),
+    solanaSign: vi.fn(),
 }))
 vi.mock('@utils/seedVault', () => ({
     loadVaultSeeds: vault.loadVaultSeeds,
+    loadSolanaVaultSeeds: vault.loadSolanaVaultSeeds,
     getSeedVaultBinding: () => ({ sign: vault.sign }),
+    getSolanaSeedVaultBinding: () => ({ sign: vault.solanaSign }),
     isSeedVaultPlatformSupported: () => true,
 }))
 
@@ -26,11 +30,11 @@ import { registerSeedVaultTransport } from '../seed-vault-transport'
 
 const ADDRESS = 'TEST_VAULT_ADDRESS'
 
-const connect = async () => {
+const connect = async (chainId = 'algorand') => {
     const registry = createHardwareWalletRegistry()
     registerSeedVaultTransport(registry)
     const provider = registry.getProvider('seed-vault-service', 'ipc')
-    return provider!.connect('7', 'algorand')
+    return provider!.connect('7', chainId)
 }
 
 describe('seed vault transport', () => {
@@ -88,5 +92,59 @@ describe('seed vault transport', () => {
         await expect(
             transport.signTransaction(0, new Uint8Array([1])),
         ).rejects.toThrow('not approved')
+    })
+
+    describe('solana', () => {
+        const solanaSeeds = [
+            {
+                id: '7',
+                name: 'Seed',
+                accounts: [
+                    {
+                        index: 0,
+                        keyId: '7/42',
+                        address: 'SOL_ADDRESS',
+                        publicKey: new Uint8Array([4, 5]),
+                    },
+                ],
+            },
+        ]
+
+        test('resolves the address of an authorized Solana account', async () => {
+            vault.loadSolanaVaultSeeds.mockResolvedValue(solanaSeeds)
+            const transport = await connect('solana')
+
+            await expect(transport.getAddress(0)).resolves.toEqual({
+                address: 'SOL_ADDRESS',
+                publicKey: new Uint8Array([4, 5]),
+                accountIndex: 0,
+            })
+        })
+
+        test('signs with the vault key id and returns the bare signature', async () => {
+            vault.loadSolanaVaultSeeds.mockResolvedValue(solanaSeeds)
+            const signature = new Uint8Array(64)
+            vault.solanaSign.mockResolvedValue(signature)
+            const payload = new Uint8Array([1])
+            const transport = await connect('solana')
+
+            const result = await transport.signTransaction(0, payload)
+
+            expect(vault.solanaSign).toHaveBeenCalledWith({
+                id: '7/42',
+                data: payload,
+                intent: 'transaction',
+            })
+            expect(result).toBe(signature)
+        })
+
+        test('throws when the account is no longer authorized', async () => {
+            vault.loadSolanaVaultSeeds.mockResolvedValue([])
+            const transport = await connect('solana')
+
+            await expect(transport.getAddress(0)).rejects.toThrow(
+                'no longer authorized',
+            )
+        })
     })
 })

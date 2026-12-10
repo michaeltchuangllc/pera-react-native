@@ -16,8 +16,10 @@ import { PermissionsAndroid, type Permission } from 'react-native'
 import { SEED_VAULT_PERMISSION } from '@utils/seedVault'
 
 // The manifest declaration is not enough; the service needs a runtime grant.
-export const requestSeedVaultPermission = async (): Promise<boolean> => {
-    const permission = SEED_VAULT_PERMISSION as Permission
+export const requestSeedVaultPermission = async (
+    seedVaultPermission: string = SEED_VAULT_PERMISSION,
+): Promise<boolean> => {
+    const permission = seedVaultPermission as Permission
     if (await PermissionsAndroid.check(permission)) return true
     const result = await PermissionsAndroid.request(permission)
     return result === PermissionsAndroid.RESULTS.GRANTED

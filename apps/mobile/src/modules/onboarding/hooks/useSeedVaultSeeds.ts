@@ -30,6 +30,14 @@ const ERROR_KEYS: Record<SeedVaultChain, { title: I18nKey; body: I18nKey }> = {
             'onboarding.import_account_options.seed_vault_error_body',
         ),
     },
+    solana: {
+        title: i18nKey(
+            'onboarding.import_account_options.solana_seed_vault_error_title',
+        ),
+        body: i18nKey(
+            'onboarding.import_account_options.solana_seed_vault_error_body',
+        ),
+    },
 }
 
 export type UseSeedVaultSeedsResult = {

@@ -17,9 +17,13 @@ import type {
 } from '@perawallet/wallet-extension-hardware-wallet'
 import {
     getSeedVaultBinding,
+    getSolanaSeedVaultBinding,
     isSeedVaultPlatformSupported,
+    loadSolanaVaultSeeds,
     loadVaultSeeds,
 } from '@utils/seedVault'
+
+const SOLANA_CHAIN_ID = 'solana'
 
 const accountOf = async (deviceId: string, accountIndex: number) => {
     const seed = (await loadVaultSeeds()).find(({ id }) => id === deviceId)
@@ -53,12 +57,52 @@ const createTransport = (deviceId: string): HardwareWalletTransport => ({
     disconnect: async () => undefined,
 })
 
+const solanaAccountOf = async (deviceId: string, accountIndex: number) => {
+    const seed = (await loadSolanaVaultSeeds()).find(
+        ({ id }) => id === deviceId,
+    )
+    const account = seed?.accounts.find(({ index }) => index === accountIndex)
+    if (!seed || !account) {
+        throw new Error('The Seed Vault account is no longer authorized')
+    }
+    return account
+}
+
+const createSolanaTransport = (deviceId: string): HardwareWalletTransport => ({
+    getAddress: async accountIndex => {
+        const { address, publicKey } = await solanaAccountOf(
+            deviceId,
+            accountIndex,
+        )
+        return { address, publicKey, accountIndex }
+    },
+    // Resolves to the bare 64-byte Ed25519 signature over the message.
+    signTransaction: async (accountIndex, payload) => {
+        const { keyId } = await solanaAccountOf(deviceId, accountIndex)
+        const signature = await getSolanaSeedVaultBinding().sign({
+            id: keyId,
+            data: payload,
+            intent: 'transaction',
+        })
+        if (!signature) throw new Error('Seed Vault signing was not approved')
+        return signature
+    },
+    signMessage: async () => {
+        throw new Error('Seed Vault message signing is not supported')
+    },
+    getAppVersion: async () => ({ major: 0, minor: 0, patch: 0 }),
+    disconnect: async () => undefined,
+})
+
 const seedVaultTransportProvider: HardwareWalletTransportProvider = {
     manufacturer: SEED_VAULT_MANUFACTURER,
     transportType: 'ipc',
     // Seeds are chosen in the Seed Vault's own UI, never scanned for.
     scan: () => () => undefined,
-    connect: async deviceId => createTransport(deviceId),
+    connect: async (deviceId, chainId) =>
+        chainId === SOLANA_CHAIN_ID
+            ? createSolanaTransport(deviceId)
+            : createTransport(deviceId),
     isSupported: async () => isSeedVaultPlatformSupported(),
 }
 
