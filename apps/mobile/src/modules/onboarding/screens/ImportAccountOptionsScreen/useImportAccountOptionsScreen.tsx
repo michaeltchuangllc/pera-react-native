@@ -48,6 +48,10 @@ import {
 } from '../../components/LedgerTransportOptionsContent'
 import { useIsOnboarding } from '../../hooks/useOnboardingStore'
 import { useScannedRecoveryPhrase } from '../../hooks/useScannedRecoveryPhrase'
+import {
+    isSeedVaultChainSupported,
+    SEED_VAULT_CHAINS,
+} from '../../hooks/seedVaultSources'
 import { usePrivateKeyImportChainId } from '../../hooks/usePrivateKeyImportChainId'
 import type { ImportFlowParamList } from '../../routes/types'
 import { trackChainOnboardingEvent } from '../../utils'
@@ -100,6 +104,12 @@ export const useImportAccountOptionsScreen =
         const isCloudBackupConfigured = useCloudBackupStore(state =>
             state.isConfigured(),
         )
+        const isSeedVaultSupported = SEED_VAULT_CHAINS.some(
+            isSeedVaultChainSupported,
+        )
+        const handleImportSeedVault = useCallback(() => {
+            navigation.push('SeedVaultAccountType')
+        }, [navigation])
         const privateKeyChainId = usePrivateKeyImportChainId()
         const [isOtherOptionsVisible, setIsOtherOptionsVisible] =
             useState(false)
@@ -353,6 +363,17 @@ export const useImportAccountOptionsScreen =
                             },
                             isDisabled: !isLedgerAvailable,
                         },
+                        isSeedVaultSupported && {
+                            testID: 'import_account_options_seed_vault_button',
+                            titleKey: i18nKey(
+                                'onboarding.import_account_options.seed_vault_title',
+                            ),
+                            descriptionKey: i18nKey(
+                                'onboarding.import_account_options.seed_vault_description',
+                            ),
+                            leftIcon: 'shield-check' as IconName,
+                            onPress: handleImportSeedVault,
+                        },
                     ] satisfies (AccountOption | false)[]
                 ).filter((option): option is AccountOption => !!option),
             [
@@ -362,6 +383,8 @@ export const useImportAccountOptionsScreen =
                 isCloudBackupAvailable,
                 canUseLedger,
                 isLedgerAvailable,
+                isSeedVaultSupported,
+                handleImportSeedVault,
             ],
         )
 

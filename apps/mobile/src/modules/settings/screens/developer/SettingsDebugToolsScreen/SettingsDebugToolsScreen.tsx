@@ -47,6 +47,11 @@ export const SettingsDebugToolsScreen = () => {
                 title='Keystore Migrations'
             />
             <PWListItem
+                onPress={() => handleNavigate('SelectSeedVault')}
+                icon='shield-check'
+                title={t('settings.developer.seed_vault')}
+            />
+            <PWListItem
                 onPress={handleOpenTestingDapp}
                 icon='globe'
                 title={t('settings.developer.debug_dapp')}

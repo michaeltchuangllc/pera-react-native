@@ -40,10 +40,16 @@ export type EvmChainConfig = {
     rpcUrls: readonly string[]
 }
 
+export type SolanaChainConfig = {
+    /** JSON-RPC endpoints, main node first. Same shape as an EVM chain's for now, but its own type: Solana's cluster, websocket and commitment settings land here, not on EvmChainConfig. */
+    rpcUrls: readonly string[]
+}
+
 // Indexed by `C extends ChainId`, so a chain id without an entry stops
 // getChainConfig compiling.
 type ChainConfigByChain = {
     algorand: AlgorandChainConfig
+    solana: SolanaChainConfig
 } & Record<EvmChainId, EvmChainConfig>
 
 export type ChainConfig = ChainConfigByChain[ChainId]
@@ -311,6 +317,7 @@ const evmEndpoints = (): Record<EvmChainId, ChainEndpoints> => {
 
 const CHAIN_ENDPOINTS: Record<ChainId, ChainEndpoints> = {
     algorand: {},
+    solana: {},
     ...evmEndpoints(),
 }
 

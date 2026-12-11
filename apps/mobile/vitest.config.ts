@@ -55,6 +55,11 @@ const redirections: AliasEntry[] = [
         replacement: testUtil('victory-native-stub.tsx'),
     },
     {
+        // The real package needs the native runtime.
+        find: '@algorandecosystem/seed-vault',
+        replacement: testUtil('seed-vault-stub.ts'),
+    },
+    {
         // react-native-keyboard-controller ships untranspiled
         // sources that vitest can't parse; tests don't need real
         // keyboard tracking, so route through a passthrough stub.

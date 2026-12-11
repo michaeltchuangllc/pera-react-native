@@ -20,6 +20,7 @@ export const CHAIN_IDS = [
     'avalanche',
     'polygon',
     'optimism',
+    'solana',
 ] as const
 
 // An app names a chain at its own call sites, so a chain id literal
@@ -109,11 +110,11 @@ const ALLOWED: readonly Allowed[] = [
         text: 'scope?.chainId === selectedChainId',
         reason: 'Checks the list in hand belongs to whichever chain the user chose, never a named chain.',
     },
-    {
+    ...["'algorand'", "'solana'"].map(text => ({
         file: 'packages/chain-contract/src/models/domain.ts',
-        text: "'algorand'",
+        text,
         reason: 'The contract declares one discriminated-union variant per chain family; new chains add variants beside it.',
-    },
+    })),
     {
         file: 'packages/device/src/registrations/withoutNewestChain.ts',
         text: 'account.chainId !== newest',
@@ -223,6 +224,26 @@ const ALLOWED: readonly Allowed[] = [
         file: 'apps/mobile/src/modules/gift-card/hooks/useBidaliTransport.ts',
         text: "'algorand'",
         reason: "Bidali's payment-currency code, not a ChainId.",
+    },
+    {
+        file: 'apps/mobile/src/modules/settings/screens/developer/SettingsDeveloperNodeSettingsScreen/useSettingsDeveloperNodeSettingsScreen.tsx',
+        text: "descriptor.family === 'algorand'",
+        reason: "Groups the dev-mode node settings screen's own TestNet/BetaNet/Custom picker, which stays shared by exactly these two families regardless of how many chain packages exist.",
+    },
+    {
+        file: 'apps/mobile/src/modules/settings/screens/developer/SettingsDeveloperNodeSettingsScreen/useSettingsDeveloperNodeSettingsScreen.tsx',
+        text: "'algorand'",
+        reason: "Groups the dev-mode node settings screen's own TestNet/BetaNet/Custom picker, which stays shared by exactly these two families regardless of how many chain packages exist.",
+    },
+    {
+        file: 'apps/mobile/src/modules/settings/screens/developer/SettingsDeveloperNodeSettingsScreen/useSettingsDeveloperNodeSettingsScreen.tsx',
+        text: "descriptor.family === 'solana'",
+        reason: "Groups the dev-mode node settings screen's own TestNet/BetaNet/Custom picker, which stays shared by exactly these two families regardless of how many chain packages exist.",
+    },
+    {
+        file: 'apps/mobile/src/modules/settings/screens/developer/SettingsDeveloperNodeSettingsScreen/useSettingsDeveloperNodeSettingsScreen.tsx',
+        text: "'solana'",
+        reason: "Groups the dev-mode node settings screen's own TestNet/BetaNet/Custom picker, which stays shared by exactly these two families regardless of how many chain packages exist.",
     },
     {
         file: 'packages/swaps/src/execution/steps.ts',
