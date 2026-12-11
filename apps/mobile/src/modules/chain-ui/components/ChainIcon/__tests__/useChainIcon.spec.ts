@@ -73,12 +73,12 @@ describe('useChainIcon', () => {
         })
     })
 
-    it('has no icon for a family with no icons', () => {
+    it('resolves the Solana logo for the solana family', () => {
         registered.set('solana', { displayName: 'Solana', family: 'solana' })
 
         const { result } = renderHook(() => useChainIcon('solana' as ChainId))
 
-        expect(result.current.Icon).toBeUndefined()
+        expect(result.current.Icon).toBeDefined()
         expect(result.current.displayName).toBe('Solana')
     })
 })

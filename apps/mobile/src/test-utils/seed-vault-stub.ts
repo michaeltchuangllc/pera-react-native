@@ -12,6 +12,9 @@
 
 // The real package needs the native runtime; tests see Seed Vault as unavailable.
 
+export const SEED_VAULT_PERMISSION =
+    'io.github.michaeltchuangllc.seedvault.service.ACCESS_SEED_VAULT'
+
 export const createSeedVaultServiceBinding = () => ({
     isAvailable: async () => false,
     authorize: async () => false,

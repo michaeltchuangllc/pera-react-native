@@ -27,6 +27,7 @@ import {
     algorandNativeAssetIcon,
 } from '@modules/algorand/chain-icons'
 import { ethereumNativeAssetIcon } from '@modules/ethereum/chain-icons'
+import { SolanaIcon } from './solanaIcon'
 
 /** An inline font glyph amounts draw for a native coin, with its screen-reader label. */
 export type NativeAssetGlyph = { glyph: string; label: string }
@@ -38,7 +39,7 @@ const NATIVE_ASSET_ICONS: Record<
 > = {
     algorand: algorandNativeAssetIcon,
     evm: ethereumNativeAssetIcon,
-    solana: () => undefined,
+    solana: () => SolanaIcon,
 }
 
 // EVM has none: the bundled font only carries the Algo mark.

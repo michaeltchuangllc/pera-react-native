@@ -13,16 +13,15 @@
 import { Platform } from 'react-native'
 import type { Optional } from '@perawallet/wallet-core-shared'
 import {
+    SEED_VAULT_PERMISSION,
     createSeedVaultServiceBinding,
     createSolanaSeedVaultServiceBinding,
     type SeedVaultKey,
     type SeedVaultServiceBinding,
     type SolanaSeedVaultServiceBinding,
-} from '@mithiraj/seed-vault'
+} from '@algorandecosystem/seed-vault'
 
-// The service declares this as a dangerous permission, so it must be granted at runtime.
-export const SEED_VAULT_PERMISSION =
-    'io.github.michaeltchuangllc.seedvault.service.ACCESS_SEED_VAULT'
+export { SEED_VAULT_PERMISSION }
 
 export const SOLANA_SEED_VAULT_PERMISSION =
     'com.solanamobile.seedvault.ACCESS_SEED_VAULT'
@@ -92,6 +91,11 @@ export const loadVaultSeeds = async (): Promise<VaultSeed[]> => {
     return [...seeds.values()]
 }
 
+// The Solana vault names an account after the start of its address when the user never named it,
+// which would otherwise surface as the seed's name; an empty name takes the numbered default.
+const isAddressPrefix = (name: string, address: string): boolean =>
+    name.length > 0 && address.startsWith(name.replace(/[….]+$/, ''))
+
 // Solana accounts have no stable index, so the position within the seed stands in for it.
 export const loadSolanaVaultSeeds = async (): Promise<SolanaVaultSeed[]> => {
     const vault = getSolanaSeedVaultBinding()
@@ -102,7 +106,9 @@ export const loadSolanaVaultSeeds = async (): Promise<SolanaVaultSeed[]> => {
         const seedId = String(key.metadata?.authToken ?? key.id.split('/')[0])
         const seed = seeds.get(seedId) ?? {
             id: seedId,
-            name: key.name ?? '',
+            name: isAddressPrefix(key.name ?? '', address)
+                ? ''
+                : (key.name ?? ''),
             accounts: [],
         }
         seed.accounts.push({

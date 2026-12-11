@@ -21,6 +21,7 @@ import type { Optional } from '@perawallet/wallet-core-shared'
 import { getProvider } from '@perawallet/wallet-extension-provider'
 import { algorandChainIcon } from '@modules/algorand/chain-icons'
 import { ethereumChainIcon } from '@modules/ethereum/chain-icons'
+import { SolanaIcon } from '../../solanaIcon'
 
 // Kept out of the chain-UI registry: the assets barrel draws chain icons, and
 // the registry would drag every chain's transaction UI in with them. Total, so a
@@ -31,7 +32,7 @@ const CHAIN_ICONS: Record<
 > = {
     algorand: algorandChainIcon,
     evm: ethereumChainIcon,
-    solana: () => undefined,
+    solana: () => SolanaIcon,
 }
 
 export type UseChainIconResult = {

@@ -17,7 +17,8 @@ const binding = vi.hoisted(() => ({
     address: vi.fn(),
 }))
 
-vi.mock('@mithiraj/seed-vault', () => ({
+vi.mock('@algorandecosystem/seed-vault', () => ({
+    SEED_VAULT_PERMISSION: 'perm',
     createSeedVaultServiceBinding: () => binding,
     createSolanaSeedVaultServiceBinding: () => binding,
 }))
@@ -98,6 +99,26 @@ describe('loadSolanaVaultSeeds', () => {
         ).toEqual([
             [0, '5/30', 'SOL_5/30'],
             [1, '5/31', 'SOL_5/31'],
+        ])
+    })
+    it('drops a seed name that is just the start of an account address', async () => {
+        const solanaKey = (name: string) => ({
+            id: '5/30',
+            algorithm: 'Ed25519',
+            publicKey: new Uint8Array([1]),
+            name,
+            metadata: { authToken: '5', accountId: '30' },
+        })
+        binding.address.mockReturnValue('3HApnvjEo6Qk9ExampleAddress')
+
+        binding.keys.mockResolvedValue([solanaKey('3HApnvjEo6')])
+        await expect(loadSolanaVaultSeeds()).resolves.toMatchObject([
+            { name: '' },
+        ])
+
+        binding.keys.mockResolvedValue([solanaKey('My Saga seed')])
+        await expect(loadSolanaVaultSeeds()).resolves.toMatchObject([
+            { name: 'My Saga seed' },
         ])
     })
 })

@@ -10,7 +10,10 @@
  limitations under the License
  */
 
-import { accountsChainAdapters } from '@perawallet/wallet-core-accounts'
+import {
+    accountPresentationChainAdapters,
+    accountsChainAdapters,
+} from '@perawallet/wallet-core-accounts'
 import { assetsChainAdapters } from '@perawallet/wallet-core-assets'
 import {
     CHAIN_CAPABILITIES,
@@ -25,6 +28,7 @@ import {
     reviewerChainAdapters,
 } from '@perawallet/wallet-core-signing'
 import { transferChainAdapters } from '@perawallet/wallet-core-transactions'
+import { solanaAccountPresentation } from './account-presentation'
 import { createSolanaAccountsAdapter } from './accounts-adapter'
 import { solanaAssetsAdapter } from './assets-adapter'
 import { solanaAddressCodec } from './address-codec'
@@ -48,6 +52,7 @@ export const solanaModule: ChainModule = {
     supportedCapabilities: ['send'],
     register: ctx => {
         accountsChainAdapters.register(createSolanaAccountsAdapter(ctx))
+        accountPresentationChainAdapters.register(solanaAccountPresentation)
         addressCodecs.register(solanaAddressCodec)
         assetsChainAdapters.register(solanaAssetsAdapter)
         transactionPlanners.register(solanaPlanner)
